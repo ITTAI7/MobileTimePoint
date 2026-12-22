@@ -19,7 +19,10 @@ const SCRIPT_ID = '18WybCQnDudE-V47xdBpE-MV252A_kZb1zdkiwoHraBFQy1P9YV9EylZ3';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const codePath = path.join(root, 'gas', 'Code.gs');
-const claspDir = path.join(root, '_clasp');
+// clasp 拿 path.resolve() 跟 fs.realpath() 的「字串」比，不一樣就報「Content directory is a symlink」。
+// 磁碟代號大小寫不同（VS Code 常給小寫的 d:\）也會被當成捷徑，所以先換成實際路徑再交給 clasp。
+fs.mkdirSync(path.join(root, '_clasp'), { recursive: true });
+const claspDir = fs.realpathSync.native(path.join(root, '_clasp'));
 const remoteFile = path.join(claspDir, '程式碼.js');
 const lastPushFile = path.join(claspDir, '.last_push.js');
 

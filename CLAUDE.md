@@ -14,7 +14,7 @@
 規則以 `SYSTEM.md` 為準，這裡只列最容易出事的幾條：
 
 - **每次部署都要升版**：版本號只在 `package.json` 的 `version`，升法見 `SYSTEM.md` 第 3 節。只改文件不升版。
-- **`gas/Code.gs` 不在 git 裡，是後端唯一的原始碼副本，不要刪**。改完由 Claude 執行 `node scripts/deploy-gas.mjs "版本說明"` 部署（clasp 推送 → 新版本 → 更新原部署作業 → 自動核對），**不要再請使用者手動貼**。細節見 `SYSTEM.md` 第 4 節。
+- **`gas/Code.gs` 不在 git 裡，是後端唯一的原始碼副本，不要刪**。改完由 Claude 執行 `node scripts/deploy-gas.mjs "版本說明"` 部署（clasp 推送 → 新版本 → 更新原部署作業 → 自動核對），**不要再請使用者手動貼**。細節見 `SYSTEM.md` 第 4 節，clasp 的通用做法與坑依 `gas-webapp-clasp` skill。
 - **部署順序**：改 `doGet` 回傳格式「先前端、後 Apps Script」；新增寫入動作「先 Apps Script、後前端」。
 - **公司網路**：`npm install` 要加 `--registry=https://registry.npmjs.org`，還是不行就改用手機熱點。`script.google.com` 會被公司攔截 HTTPS，在公司電腦上 App 可能顯示快取模式。
 
