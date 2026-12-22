@@ -120,7 +120,7 @@ dist/sw.js  dist/workbox-*.js            （PWA，precache 15 項 / 480 KiB）
 | 2.3.0 | `dc046c1` | 家長解鎖後在小孩區點紀錄可以刪除（試算表標記刪除時間，不真的刪列） |
 | 2.4.0 | `42c7265` | 上方分頁改成「哥哥｜妹妹｜家長」並列，拿掉小孩區裡的切換列與兌換卡片，「週末可用手機時間」改成預設收起；本週紀錄與家長區選孩子的卡片跟著各自的配色（哥哥海洋藍、妹妹 Tiffany 綠） |
 | 2.4.1 | `0440ab4` | 兌換完表單切回第一個分類：點數剛好夠換一次時，不再立刻跳出「點數不足」（看起來像沒換成或被記兩次，其實只記一筆） |
-| 2.5.0 | — | 「本週積分紀錄」改成上週六～這週日（9 天，週一換週），週日、週一還能改週六的紀錄；**要同步部署 gas/Code.gs**（`weekRange_()` 與快取名稱） |
+| 2.5.0 | `04165ca` | 「本週積分紀錄」改成上週六～這週日（9 天，週一換週），週日、週一還能改週六的紀錄；**要同步部署 gas/Code.gs**（`weekRange_()` 與快取名稱） |
 
 **新版自動換新**：`src/utils/appUpdate.ts` 在新的 Service Worker 接手（`controllerchange`）時重新載入，打開一次就換成新版。
 背景送出待送清單、新增配分項目的期間不重載，改成等 App 退到背景時再換 —— 中斷寫入就得多核對一次。
@@ -185,10 +185,21 @@ dist/sw.js  dist/workbox-*.js            （PWA，precache 15 項 / 480 KiB）
 **後端原始碼不在本倉庫內。** 它只存在於 Google Apps Script 專案裡（開發者本機另有一份 `gas/Code.gs`）。
 部署前端**不需要**動到後端；Apps Script 已經是部署好的狀態，前端只是呼叫它。
 
-若需要修改後端，必須手動貼進 Apps Script 編輯器並重新部署 —— 沒有自動化流程。
+**修改後端一律用 `node scripts/deploy-gas.mjs "版本說明"` 部署（2026-12-22 起），不要再請使用者手動貼。** 它用 clasp：
 
-重新部署務必走：**部署 → 管理部署作業 → 選現有部署 → 編輯（鉛筆）→ 版本選「新版本」→ 部署**。
+1. 下載 Apps Script 編輯器裡現在的程式，跟 `_clasp/.last_push.js`（上次推送的內容）比；有人直接改過編輯器就停下來，不會蓋掉。
+2. 把 `gas/Code.gs` 複製成 `_clasp/程式碼.js`（線上的檔名）推送，建立新版本。
+3. 用 `update-deployment` 把 App 在用的那個部署作業（ID 取自 `sheetData.ts` 的 `DEFAULT_GAS_API_URL`）改成新版本 —— 網址不變。
+4. 自動跑 `verify-gas.mjs`。
+
+- clasp 登入帳號 tsungni.paul@gmail.com（`clasp show-authorized-user`），該帳號已開啟 Apps Script API。指令碼 ID 在 `_clasp/.clasp.json` 和 `deploy-gas.mjs`。
+- 這個 Apps Script 綁在試算表上，`clasp list` **列不出來**，不代表帳號不對。
+- `_clasp/` 列在 `.git/info/exclude`。`gas/Code.gs` 仍是唯一的原始碼，`_clasp/程式碼.js` 只是推送用的副本，不要直接改。
+- 沒有 `_clasp/.last_push.js` 時腳本會停下來：先比對 `_clasp/程式碼.js` 和 `gas/Code.gs`，確定能覆蓋再建立它。
+
+萬一要手動部署：**部署 → 管理部署作業 → 選現有部署 → 編輯（鉛筆）→ 版本選「新版本」→ 部署**。
 使用「新增部署作業」會產生**全新的 `/exec` 網址**，舊網址立即 404，前端會整個連不上。
+2026-12-22 使用者手動部署兩次都沒生效（編輯器裡始終是舊程式、版本停在 25），改用 clasp 後一次成功。
 
 **部署後一定要核對**：`node scripts/verify-gas.mjs`（只讀，不碰試算表）。
 它呼叫 `doGet ?action=version` 取得線上每個函式原始碼的指紋，跟本機 `gas/Code.gs` 逐一比對，
@@ -375,5 +386,6 @@ src/
   hooks/                     useOnlineStatus、usePWAInstall
 scripts/generate-icons.js    產生 PWA 圖示的一次性工具
 scripts/verify-gas.mjs       核對 Apps Script 部署中的版本是否與本機 gas/Code.gs 一致
+scripts/deploy-gas.mjs       用 clasp 推送 gas/Code.gs、建新版本、更新原部署作業，再核對
 vercel.json                  Vercel 快取標頭設定（Service Worker 不可長快取）
 ```

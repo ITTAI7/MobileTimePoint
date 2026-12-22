@@ -186,6 +186,6 @@ npm run dev     # http://localhost:3000
 ```
 
 後端程式碼在本機的 `gas/Code.gs`（**沒有上傳到 GitHub，這是唯一的副本，別刪**）。
-改了要手動貼到 Apps Script 並重新部署才會生效。
+改了要部署才會生效：在電腦上執行 `node scripts/deploy-gas.mjs "版本說明"`，會自動推送、部署、核對，不用再手動貼（細節見 `SYSTEM.md` 第 4 節）。
 
 技術細節與部署方式見 `SYSTEM.md`。
