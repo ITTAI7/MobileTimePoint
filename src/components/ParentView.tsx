@@ -260,6 +260,13 @@ export const ParentView: React.FC<Props> = ({
     if (isCustom) {
       setCustomTaskName('');
     }
+
+    // 兌換完切回第一個分類。停在兌換項目的話，畫面會拿「已經扣過的新餘額」再算一次，
+    // 點數剛好夠換一次時就會立刻跳出紅色「點數不足，無法兌換」，看起來像沒換成、或被記了兩次。
+    // 要再換一次就重新點「兌換」，那時點數不夠才出現的提示才是真的。
+    if (isRedeem && categories[0]) {
+      handleCategoryChange(categories[0]);
+    }
   };
 
   const newBalance = currentChild.currentPoints + pointsChange;
