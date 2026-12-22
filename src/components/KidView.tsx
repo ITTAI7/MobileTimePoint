@@ -76,8 +76,8 @@ export const KidView: React.FC<Props> = ({
   const timeInfo = pointsToTime(currentUser.currentPoints, minutesPerPoint);
   const theme = themeOf(currentUser);
 
-  // 本週區間（星期日 ~ 星期六）。
-  // 不能只在 mount 時算一次：App 跨過星期日午夜一直開著的話，標籤與明細會停在上一週。
+  // 本週區間（上週六 ~ 這週日，共 9 天，週一換週）。
+  // 不能只在 mount 時算一次：App 跨過週一午夜一直開著的話，標籤與明細會停在上一週。
   // 每分鐘檢查一次；手機休眠時計時器會暫停，所以回到畫面時也要補查。
   const [week, setWeek] = useState(() => getWeekRange());
   // 「今天／昨天」的標籤同理，跨過午夜要跟著換

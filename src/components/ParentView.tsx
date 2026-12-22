@@ -51,7 +51,7 @@ function toTimestamp(dateStr: string): string {
   return fromTaipei(y, m, d, t.hours, t.minutes, t.seconds).toISOString();
 }
 
-/** 這個日期是否落在本週（星期日~星期六）—— 不在的話不會出現在小孩區的本週明細 */
+/** 這個日期是否落在本週（上週六~這週日，共 9 天）—— 不在的話不會出現在小孩區的本週明細 */
 function isThisWeek(dateStr: string): boolean {
   const [y, m, d] = dateStr.split('-').map(Number);
   if (!y || !m || !d) return true;

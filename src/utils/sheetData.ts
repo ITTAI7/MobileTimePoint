@@ -756,18 +756,26 @@ export function parseSheetTime(raw: string): Date {
   return new Date(raw);
 }
 
-/* ─────────────── 週結算區間（星期日 ~ 星期六，台北時間） ─────────────── */
+/* ─────────────── 本週區間（星期六 ~ 下星期日，共 9 天，台北時間） ─────────────── */
 
 export interface WeekRange {
-  start: Date;  // 台北時間星期日 00:00:00
-  end: Date;    // 台北時間下個星期日 00:00:00（不含）
+  start: Date;  // 台北時間星期六 00:00:00（這週一的前兩天）
+  end: Date;    // 台北時間下個星期一 00:00:00（不含）
 }
 
-/** 取得 ref 所屬那一週的區間，以台北時間的星期日為起點（與後端 weekRange_() 一致） */
+/**
+ * 取得 ref 所屬那一週的區間：上週六 ~ 這週日，共 9 天，每週一 00:00 換新的一週（與後端 weekRange_() 一致）。
+ *
+ * 前後兩個週末都放進來，是因為週六、週日的紀錄常要事後修改：
+ * 只顯示到週六的話，週日一到就看不到、也刪不了前一天的紀錄。
+ * 所以每個週末會在前後兩週各出現一次，這只影響顯示，點數是一路累計的，不會算兩次。
+ */
 export function getWeekRange(ref: Date = new Date()): WeekRange {
   const p = taipeiParts(ref);
-  const start = fromTaipei(p.year, p.month, p.day - p.weekday);
-  const end = new Date(start.getTime() + 7 * DAY_MS);
+  // weekday 0 = 星期日；換算成「離這週一幾天」，星期日是 6
+  const sinceMonday = (p.weekday + 6) % 7;
+  const start = fromTaipei(p.year, p.month, p.day - sinceMonday - 2);
+  const end = new Date(start.getTime() + 9 * DAY_MS);
   return { start, end };
 }
 
@@ -781,13 +789,13 @@ export function isInWeek(timestamp: string, range: WeekRange): boolean {
   return t >= range.start.getTime() && t < range.end.getTime();
 }
 
-/** 顯示用標籤，例如：9/21（日）– 9/27（六） */
+/** 顯示用標籤，例如：12/19（六）– 12/27（日） */
 export function formatWeekLabel(range: WeekRange): string {
   const f = (d: Date) => {
     const p = taipeiParts(d);
     return `${p.month}/${p.day}`;
   };
-  return `${f(range.start)}（日）– ${f(new Date(range.end.getTime() - DAY_MS))}（六）`;
+  return `${f(range.start)}（六）– ${f(new Date(range.end.getTime() - DAY_MS))}（日）`;
 }
 
 // Convert points to weekend screen time (default rule based on T05: 10 points = 30 min, meaning 1 point = 3 minutes)
